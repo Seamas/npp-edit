@@ -154,7 +154,9 @@ namespace NotepadPlusPlus.Editor
                     e.Handled = true;
                     break;
                 case Key.End:
-                    Document.CurrentColumn = int.MaxValue;
+                    // Move to end of current line
+                    var currentLineLength = Document.GetLineLength(Document.CurrentLine);
+                    Document.CurrentColumn = currentLineLength;
                     e.Handled = true;
                     break;
                 case Key.PageUp:
@@ -209,6 +211,7 @@ namespace NotepadPlusPlus.Editor
                 return;
 
             Document.Insert(Document.CaretOffset, text);
+            
             EnsureCaretVisible();
             InvalidateVisual();
         }
@@ -226,10 +229,16 @@ namespace NotepadPlusPlus.Editor
             var textY = point.Y - 5 + _scrollOffsetY;
 
             var line = (int)(textY / _lineHeight);
-            var column = (int)(textX / _charWidth);
 
+            // Set line first (clamped to valid range)
             Document.CurrentLine = Math.Max(0, Math.Min(line, Document.LineCount - 1));
-            Document.CurrentColumn = Math.Max(0, column);
+            
+            // Convert X position to column using actual text measurement
+            var lineText = Document.GetLineText(Document.CurrentLine);
+            var column = XToColumn(lineText, textX);
+            
+            // Column will be automatically clamped to line length by the setter
+            Document.CurrentColumn = column;
 
             InvalidateVisual();
         }
@@ -354,8 +363,10 @@ namespace NotepadPlusPlus.Editor
                 }
                 else
                 {
-                    // Draw highlighted text
+                    // Draw highlighted text with proper text measurement
                     var currentOffset = lineOffset;
+                    double currentX = offsetX;
+                    
                     foreach (var token in lineTokens)
                     {
                         // Draw text before token
@@ -363,8 +374,8 @@ namespace NotepadPlusPlus.Editor
                         {
                             var beforeText = lineText.Substring(currentOffset - lineOffset, token.StartOffset - currentOffset);
                             var text = CreateFormattedText(beforeText, defaultBrush);
-                            var x = offsetX + (currentOffset - lineOffset) * _charWidth;
-                            context.DrawText(text, new Point(x, y));
+                            context.DrawText(text, new Point(currentX, y));
+                            currentX += text.Width;
                         }
 
                         // Draw token
@@ -373,8 +384,8 @@ namespace NotepadPlusPlus.Editor
                             ? new SolidColorBrush(ConvertColor(token.Foreground)) 
                             : defaultBrush;
                         var formattedToken = CreateFormattedText(tokenText, brush, token.IsBold, token.IsItalic);
-                        var tokenX = offsetX + (token.StartOffset - lineOffset) * _charWidth;
-                        context.DrawText(formattedToken, new Point(tokenX, y));
+                        context.DrawText(formattedToken, new Point(currentX, y));
+                        currentX += formattedToken.Width;
 
                         currentOffset = token.StartOffset + token.Length;
                     }
@@ -384,8 +395,7 @@ namespace NotepadPlusPlus.Editor
                     {
                         var remainingText = lineText.Substring(currentOffset - lineOffset);
                         var text = CreateFormattedText(remainingText, defaultBrush);
-                        var x = offsetX + (currentOffset - lineOffset) * _charWidth;
-                        context.DrawText(text, new Point(x, y));
+                        context.DrawText(text, new Point(currentX, y));
                     }
                 }
             }
@@ -400,13 +410,73 @@ namespace NotepadPlusPlus.Editor
                 ? new SolidColorBrush(ConvertColor(Theme.Caret)) 
                 : Brushes.Black;
 
-            var x = offsetX + Document.CurrentColumn * _charWidth;
+            // Calculate actual X position by measuring text up to caret column
+            var lineText = Document.GetLineText(Document.CurrentLine);
+            var caretColumn = Math.Min(Document.CurrentColumn, lineText.Length);
+            var textBeforeCaret = lineText.Substring(0, caretColumn);
+            
+            var x = offsetX + MeasureTextWidth(textBeforeCaret);
             var y = offsetY + Document.CurrentLine * _lineHeight;
 
             context.DrawLine(
                 new Pen(caretBrush, 2),
                 new Point(x, y),
                 new Point(x, y + _lineHeight));
+        }
+
+        /// <summary>
+        /// Measures the width of text using the current font.
+        /// </summary>
+        private double MeasureTextWidth(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return 0;
+
+            var formattedText = CreateFormattedText(text, Brushes.Black);
+            return formattedText.Width;
+        }
+
+        /// <summary>
+        /// Converts an X coordinate to a column position in text.
+        /// </summary>
+        private int XToColumn(string lineText, double x)
+        {
+            if (string.IsNullOrEmpty(lineText) || x <= 0)
+                return 0;
+
+            // Binary search to find the closest column
+            int low = 0;
+            int high = lineText.Length;
+            
+            while (low < high)
+            {
+                int mid = (low + high + 1) / 2;
+                var width = MeasureTextWidth(lineText.Substring(0, mid));
+                
+                if (width < x)
+                {
+                    low = mid;
+                }
+                else
+                {
+                    high = mid - 1;
+                }
+            }
+            
+            // Check if we're closer to the next character
+            if (low < lineText.Length)
+            {
+                var widthBefore = MeasureTextWidth(lineText.Substring(0, low));
+                var widthAfter = MeasureTextWidth(lineText.Substring(0, low + 1));
+                var charWidth = widthAfter - widthBefore;
+                
+                if (x - widthBefore > charWidth / 2)
+                {
+                    low++;
+                }
+            }
+            
+            return low;
         }
 
         private FormattedText CreateFormattedText(string text, IBrush brush, bool bold = false, bool italic = false)
@@ -448,7 +518,12 @@ namespace NotepadPlusPlus.Editor
                 return;
 
             var caretY = Document.CurrentLine * _lineHeight;
-            var caretX = Document.CurrentColumn * _charWidth;
+            
+            // Calculate actual caret X position based on text measurement
+            var lineText = Document.GetLineText(Document.CurrentLine);
+            var caretColumn = Math.Min(Document.CurrentColumn, lineText.Length);
+            var textBeforeCaret = lineText.Substring(0, caretColumn);
+            var caretX = (int)MeasureTextWidth(textBeforeCaret);
 
             // Vertical scrolling
             if (caretY < _scrollOffsetY)

@@ -126,7 +126,10 @@ namespace NotepadPlusPlus.Core
             get => _currentColumn;
             set
             {
-                if (SetProperty(ref _currentColumn, Math.Max(0, value)))
+                // Clamp column to the actual length of the current line
+                var lineLength = GetLineLength(_currentLine);
+                var clampedValue = Math.Clamp(value, 0, lineLength);
+                if (SetProperty(ref _currentColumn, clampedValue))
                 {
                     UpdateOffsetFromLineColumn();
                 }
@@ -469,9 +472,19 @@ namespace NotepadPlusPlus.Core
 
         private void UpdateTitle()
         {
+            // Get the base name without any existing prefix
+            string baseName;
+            if (IsNew)
+            {
+                baseName = _title.TrimStart('*');
+            }
+            else
+            {
+                baseName = FileName.TrimStart('*');
+            }
+            
             var prefix = _isModified ? "*" : "";
-            var name = IsNew ? _title : FileName;
-            Title = $"{prefix}{name}";
+            Title = $"{prefix}{baseName}";
         }
 
         private int CountLines()
