@@ -1,0 +1,203 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:NotepadPlusPlus.UI.ViewModels"
+        xmlns:editor="using:NotepadPlusPlus.Editor"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+        x:Class="NotepadPlusPlus.UI.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Notepad++ Clone"
+        WindowStartupLocation="CenterScreen">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+N" Command="{Binding NewDocumentCommand}"/>
+        <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenDocumentCommand}"/>
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveDocumentCommand}"/>
+        <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveAsDocumentCommand}"/>
+        <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseDocumentCommand}"/>
+        <KeyBinding Gesture="Ctrl+F" Command="{Binding FindCommand}"/>
+        <KeyBinding Gesture="Ctrl+H" Command="{Binding ReplaceCommand}"/>
+        <KeyBinding Gesture="Ctrl+G" Command="{Binding GoToLineCommand}"/>
+        <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}"/>
+        <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}"/>
+        <KeyBinding Gesture="Ctrl+X" Command="{Binding CutCommand}"/>
+        <KeyBinding Gesture="Ctrl+C" Command="{Binding CopyCommand}"/>
+        <KeyBinding Gesture="Ctrl+V" Command="{Binding PasteCommand}"/>
+        <KeyBinding Gesture="Ctrl+A" Command="{Binding SelectAllCommand}"/>
+    </Window.KeyBindings>
+
+    <DockPanel>
+        <!-- Menu -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New" InputGesture="Ctrl+N" Command="{Binding NewDocumentCommand}"/>
+                <MenuItem Header="_Open..." InputGesture="Ctrl+O" Command="{Binding OpenDocumentCommand}"/>
+                <Separator/>
+                <MenuItem Header="_Save" InputGesture="Ctrl+S" Command="{Binding SaveDocumentCommand}"/>
+                <MenuItem Header="Save _As..." InputGesture="Ctrl+Shift+S" Command="{Binding SaveAsDocumentCommand}"/>
+                <Separator/>
+                <MenuItem Header="_Close" InputGesture="Ctrl+W" Command="{Binding CloseDocumentCommand}"/>
+                <Separator/>
+                <MenuItem Header="E_xit" Command="{Binding ExitCommand}"/>
+            </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="_Undo" InputGesture="Ctrl+Z" Command="{Binding UndoCommand}"/>
+                <MenuItem Header="_Redo" InputGesture="Ctrl+Y" Command="{Binding RedoCommand}"/>
+                <Separator/>
+                <MenuItem Header="Cu_t" InputGesture="Ctrl+X" Command="{Binding CutCommand}"/>
+                <MenuItem Header="_Copy" InputGesture="Ctrl+C" Command="{Binding CopyCommand}"/>
+                <MenuItem Header="_Paste" InputGesture="Ctrl+V" Command="{Binding PasteCommand}"/>
+                <MenuItem Header="_Delete" Command="{Binding DeleteCommand}"/>
+                <Separator/>
+                <MenuItem Header="Select _All" InputGesture="Ctrl+A" Command="{Binding SelectAllCommand}"/>
+            </MenuItem>
+            <MenuItem Header="_Search">
+                <MenuItem Header="_Find..." InputGesture="Ctrl+F" Command="{Binding FindCommand}"/>
+                <MenuItem Header="Find _Next" Command="{Binding FindNextCommand}"/>
+                <MenuItem Header="Find _Previous" Command="{Binding FindPreviousCommand}"/>
+                <Separator/>
+                <MenuItem Header="_Replace..." InputGesture="Ctrl+H" Command="{Binding ReplaceCommand}"/>
+                <Separator/>
+                <MenuItem Header="_Go To..." InputGesture="Ctrl+G" Command="{Binding GoToLineCommand}"/>
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="_Word Wrap" Command="{Binding ToggleWordWrapCommand}"/>
+                <MenuItem Header="_Line Numbers" Command="{Binding ToggleLineNumbersCommand}"/>
+                <Separator/>
+                <MenuItem Header="_Zoom">
+                    <MenuItem Header="Zoom _In" Command="{Binding ZoomInCommand}"/>
+                    <MenuItem Header="Zoom _Out" Command="{Binding ZoomOutCommand}"/>
+                    <MenuItem Header="_Reset Zoom" Command="{Binding ZoomResetCommand}"/>
+                </MenuItem>
+                <Separator/>
+                <MenuItem Header="_Theme">
+                    <MenuItem Header="_Dark" Command="{Binding SetDarkThemeCommand}"/>
+                    <MenuItem Header="_Light" Command="{Binding SetLightThemeCommand}"/>
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="_Language">
+                <MenuItem Header="_C#" Command="{Binding SetLanguageCommand}" CommandParameter="csharp"/>
+                <MenuItem Header="_Java" Command="{Binding SetLanguageCommand}" CommandParameter="java"/>
+                <MenuItem Header="_C" Command="{Binding SetLanguageCommand}" CommandParameter="c"/>
+                <MenuItem Header="C_++" Command="{Binding SetLanguageCommand}" CommandParameter="cpp"/>
+                <MenuItem Header="_JavaScript" Command="{Binding SetLanguageCommand}" CommandParameter="javascript"/>
+                <MenuItem Header="_TypeScript" Command="{Binding SetLanguageCommand}" CommandParameter="typescript"/>
+                <MenuItem Header="_HTML" Command="{Binding SetLanguageCommand}" CommandParameter="html"/>
+                <MenuItem Header="C_SS" Command="{Binding SetLanguageCommand}" CommandParameter="css"/>
+                <MenuItem Header="_Python" Command="{Binding SetLanguageCommand}" CommandParameter="python"/>
+                <MenuItem Header="_JSON" Command="{Binding SetLanguageCommand}" CommandParameter="json"/>
+                <MenuItem Header="_XML" Command="{Binding SetLanguageCommand}" CommandParameter="xml"/>
+                <MenuItem Header="_Plain Text" Command="{Binding SetLanguageCommand}" CommandParameter="plaintext"/>
+            </MenuItem>
+            <MenuItem Header="_Plugins">
+                <MenuItem Header="Plugin _Manager..." Command="{Binding PluginManagerCommand}"/>
+                <Separator/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_About" Command="{Binding AboutCommand}"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Toolbar -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="5" Margin="5">
+            <Button Content="New" Command="{Binding NewDocumentCommand}"/>
+            <Button Content="Open" Command="{Binding OpenDocumentCommand}"/>
+            <Button Content="Save" Command="{Binding SaveDocumentCommand}"/>
+            <Separator/>
+            <Button Content="Cut" Command="{Binding CutCommand}"/>
+            <Button Content="Copy" Command="{Binding CopyCommand}"/>
+            <Button Content="Paste" Command="{Binding PasteCommand}"/>
+            <Separator/>
+            <Button Content="Undo" Command="{Binding UndoCommand}"/>
+            <Button Content="Redo" Command="{Binding RedoCommand}"/>
+        </StackPanel>
+
+        <!-- Main Content -->
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Tab Control for Documents -->
+            <TabControl ItemsSource="{Binding Documents}"
+                       SelectedItem="{Binding ActiveDocument}"
+                       IsVisible="{Binding HasDocuments}"
+                       TabStripPlacement="Top">
+                <TabControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Title}"/>
+                            <Button Content="x" 
+                                    Command="{Binding $parent[TabControl].((vm:MainWindowViewModel)DataContext).CloseDocumentCommand}"
+                                    CommandParameter="{Binding}"
+                                    Margin="5,0,0,0"
+                                    Padding="2"
+                                    Background="Transparent"
+                                    BorderThickness="0"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </TabControl.ItemTemplate>
+                <TabControl.ContentTemplate>
+                    <DataTemplate>
+                        <editor:TextEditorControl Document="{Binding}"
+                                                 Theme="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CurrentTheme}"
+                                                 ShowLineNumbers="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowLineNumbers}"
+                                                 FontSize="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).FontSize}"
+                                                 HorizontalAlignment="Stretch"
+                                                 VerticalAlignment="Stretch"/>
+                    </DataTemplate>
+                </TabControl.ContentTemplate>
+            </TabControl>
+
+            <!-- Empty State -->
+            <TextBlock Text="No documents open. Press Ctrl+N to create a new document or Ctrl+O to open an existing file."
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      IsVisible="{Binding !HasDocuments}"/>
+
+            <!-- Status Bar -->
+            <Border Grid.Row="1" 
+                    BorderBrush="Gray" 
+                    BorderThickness="0,1,0,0"
+                    Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
+                <Grid Margin="5,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" 
+                              Text="{Binding CursorPositionText}" 
+                              Margin="0,0,20,0"/>
+                    <TextBlock Grid.Column="1" 
+                              Text="{Binding SelectionText}" 
+                              Margin="0,0,20,0"
+                              IsVisible="{Binding HasSelection}"/>
+                    <TextBlock Grid.Column="2" 
+                              Text="{Binding EncodingText}" 
+                              Margin="0,0,20,0"/>
+                    <TextBlock Grid.Column="4" 
+                              Text="{Binding LanguageText}" 
+                              Margin="0,0,20,0"/>
+                    <TextBlock Grid.Column="5" 
+                              Text="{Binding ZoomText}" 
+                              Margin="0,0,20,0"/>
+                    <TextBlock Grid.Column="6" 
+                              Text="Windows (CRLF)"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NotepadPlusPlus.Core/NotepadPlusPlus.Core.csproj" />
+    <Project Path="src/NotepadPlusPlus.Editor/NotepadPlusPlus.Editor.csproj" />
+    <Project Path="src/NotepadPlusPlus.Languages/NotepadPlusPlus.Languages.csproj" />
+    <Project Path="src/NotepadPlusPlus.Plugins/NotepadPlusPlus.Plugins.csproj" />
+    <Project Path="src/NotepadPlusPlus.Themes/NotepadPlusPlus.Themes.csproj" />
+    <Project Path="src/NotepadPlusPlus.UI/NotepadPlusPlus.UI.csproj" />
+  </Folder>
+</Solution>
