@@ -65,6 +65,36 @@ namespace NotepadPlusPlus.Core
         int CurrentColumn { get; set; }
 
         /// <summary>
+        /// Gets or sets the selection start offset.
+        /// </summary>
+        int SelectionStart { get; set; }
+
+        /// <summary>
+        /// Gets or sets the selection length.
+        /// </summary>
+        int SelectionLength { get; set; }
+
+        /// <summary>
+        /// Gets the selected text.
+        /// </summary>
+        string SelectedText { get; }
+
+        /// <summary>
+        /// Gets a value indicating whether there is an active selection.
+        /// </summary>
+        bool HasSelection { get; }
+
+        /// <summary>
+        /// Selects the specified range.
+        /// </summary>
+        void Select(int start, int length);
+
+        /// <summary>
+        /// Clears the current selection.
+        /// </summary>
+        void ClearSelection();
+
+        /// <summary>
         /// Marks the document as saved.
         /// </summary>
         void MarkAsSaved();

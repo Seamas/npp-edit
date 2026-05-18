@@ -20,6 +20,8 @@ namespace NotepadPlusPlus.Core
         private int _caretOffset;
         private int _currentLine;
         private int _currentColumn;
+        private int _selectionStart;
+        private int _selectionLength;
         private ILanguageDefinition? _language;
         private readonly List<DocumentChange> _undoStack = new();
         private readonly List<DocumentChange> _redoStack = new();
@@ -134,6 +136,61 @@ namespace NotepadPlusPlus.Core
                     UpdateOffsetFromLineColumn();
                 }
             }
+        }
+
+        /// <inheritdoc />
+        public int SelectionStart
+        {
+            get => _selectionStart;
+            set
+            {
+                if (SetProperty(ref _selectionStart, Math.Clamp(value, 0, _text.Length)))
+                {
+                    OnPropertyChanged(nameof(SelectedText));
+                    OnPropertyChanged(nameof(HasSelection));
+                }
+            }
+        }
+
+        /// <inheritdoc />
+        public int SelectionLength
+        {
+            get => _selectionLength;
+            set
+            {
+                if (SetProperty(ref _selectionLength, Math.Max(0, value)))
+                {
+                    OnPropertyChanged(nameof(SelectedText));
+                    OnPropertyChanged(nameof(HasSelection));
+                }
+            }
+        }
+
+        /// <inheritdoc />
+        public string SelectedText
+        {
+            get
+            {
+                if (_selectionLength <= 0)
+                    return string.Empty;
+                return GetText(_selectionStart, _selectionLength);
+            }
+        }
+
+        /// <inheritdoc />
+        public bool HasSelection => _selectionLength > 0;
+
+        /// <inheritdoc />
+        public void Select(int start, int length)
+        {
+            SelectionStart = start;
+            SelectionLength = length;
+        }
+
+        /// <inheritdoc />
+        public void ClearSelection()
+        {
+            SelectionLength = 0;
         }
 
         /// <inheritdoc />

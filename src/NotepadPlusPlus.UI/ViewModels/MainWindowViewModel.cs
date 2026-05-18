@@ -313,29 +313,37 @@ public partial class MainWindowViewModel : ViewModelBase
         }
     }
 
+    public event EventHandler? CutRequested;
+    public event EventHandler? CopyRequested;
+    public event EventHandler? PasteRequested;
+    public event EventHandler? SelectAllRequested;
+
     private void Cut()
     {
-        // Implementation would use clipboard
+        CutRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void Copy()
     {
-        // Implementation would use clipboard
+        CopyRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void Paste()
     {
-        // Implementation would use clipboard
+        PasteRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void Delete()
     {
-        // Delete selected text
+        // Delete selected text - handled by editor
+        DeleteRequested?.Invoke(this, EventArgs.Empty);
     }
+
+    public event EventHandler? DeleteRequested;
 
     private void SelectAll()
     {
-        // Select all text
+        SelectAllRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void Find()
